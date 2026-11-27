@@ -32,7 +32,7 @@
 - 결과를 DB에 저장하고 화면을 갱신한다
 
 ### 5.3 뉴스 카드
-- 표시 항목: 한국어 제목, 한국어 요약, 출처, 발행일, 카테고리, 원문 링크
+- 표시 항목: 한국어 제목, 한국어 요약, 출처, 작성자, 발행일, 카테고리, 원문 링크
 - 'Notion 저장' 버튼 포함
 
 ### 5.4 카테고리
@@ -65,7 +65,7 @@ Notion MCP 서버는 AI 클라이언트용 OAuth 방식이라 웹앱 서버에�
 - id, name, description(분류 기준 힌트), createdAt
 
 **articles**
-- id, sourceName, url(unique), titleOriginal, titleKo, summaryKo, publishedAt
+- id, sourceName, url(unique), author(nullable, 원문 작성자), titleOriginal, titleKo, summaryKo, publishedAt
 - categoryId (nullable, 카테고리 삭제 시 null)
 - fetchedAt, notionPageId (nullable)
 
