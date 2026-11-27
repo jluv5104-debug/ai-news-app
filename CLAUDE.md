@@ -2,6 +2,8 @@
 
 이 파일은 이 저장소에서 작업할 때 Claude Code(claude.ai/code)에게 안내를 제공합니다.
 
+@ui.md
+
 ## 프로젝트 현황
 
 `PRD.md`(한국어)가 무엇을 만들지에 대한 기준 문서입니다. 이 앱은 AI 뉴스 요약 앱으로, RSS(TechCrunch AI, The Verge AI)를 가져와 Claude API로 한국어 번역·요약·카테고리 분류를 하고, 카드로 보여주며, 선택한 기사를 Notion에 저장합니다. 스택은 Next.js App Router, Clerk(로그인 필수), Neon Postgres + Drizzle, Claude API, Notion 공식 API, Vercel입니다. PRD 10장에 구현 순서가, 11장에 검증 기준이 있습니다.
@@ -25,5 +27,6 @@ npm run lint    # eslint (flat config, eslint.config.mjs)
 
 ## 규칙
 
+- UI(화면·컴포넌트) 작업 전에 `ui.md`를 읽고 그 가이드(색상, 타이포그래피, 레이아웃, 카드/카테고리 바 규칙)를 따릅니다.
 - TypeScript를 사용하며, `@/*` import alias는 `src/*`에 매핑됩니다. Tailwind CSS v4를 사용합니다.
 - PRD에 따라 Claude API 호출과 Notion 토큰은 서버에서만 사용해야 합니다. 환경 변수: Clerk publishable/secret 키, `DATABASE_URL`, `ANTHROPIC_API_KEY`, `NOTION_TOKEN`, `NOTION_DATABASE_ID`.
