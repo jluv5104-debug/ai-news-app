@@ -5,11 +5,11 @@ import { config } from "dotenv";
 config({ path: ".env.local" });
 
 const categorySeeds = [
-  { name: "모델", description: "새 AI 모델 공개, 성능 비교, 벤치마크" },
-  { name: "제품", description: "AI 기능이 들어간 서비스·앱·기기 출시" },
-  { name: "연구", description: "논문, 새로운 기법, 연구 성과" },
-  { name: "정책", description: "규제, 법안, 정부 정책" },
-  { name: "투자", description: "투자 유치, 인수합병, 기업 가치" },
+  { name: "모델", slug: "model", color: "#BFDBFE", description: "새 AI 모델 공개, 성능 비교, 벤치마크" },
+  { name: "제품", slug: "product", color: "#BBF7D0", description: "AI 기능이 들어간 서비스·앱·기기 출시" },
+  { name: "연구", slug: "research", color: "#DDD6FE", description: "논문, 새로운 기법, 연구 성과" },
+  { name: "정책", slug: "policy", color: "#FDE68A", description: "규제, 법안, 정부 정책" },
+  { name: "투자", slug: "investment", color: "#FBCFE8", description: "투자 유치, 인수합병, 기업 가치" },
 ];
 
 const articleSeeds = [
