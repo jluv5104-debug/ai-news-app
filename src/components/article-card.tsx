@@ -1,6 +1,6 @@
 type ArticleCardProps = {
-  titleKo: string;
-  summaryKo: string;
+  title: string;
+  summaryKo: string | null;
   sourceName: string;
   author: string | null;
   url: string;
@@ -16,7 +16,7 @@ const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
 });
 
 export function ArticleCard({
-  titleKo,
+  title,
   summaryKo,
   sourceName,
   author,
@@ -36,11 +36,13 @@ export function ArticleCard({
         {categoryName ?? "미분류"}
       </span>
       <h2 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug text-slate-900 dark:text-slate-100">
-        {titleKo}
+        {title}
       </h2>
-      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        {summaryKo}
-      </p>
+      {summaryKo && (
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          {summaryKo}
+        </p>
+      )}
       <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
         {[sourceName, author, dateFormatter.format(date)]
           .filter(Boolean)

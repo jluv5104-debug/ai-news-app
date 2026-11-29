@@ -15,6 +15,13 @@
       "when": 1795758020047,
       "tag": "0001_right_kylun",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795933225951,
+      "tag": "0002_cynical_harry_osborn",
+      "breakpoints": true
     }
   ]
 }

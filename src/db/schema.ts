@@ -27,8 +27,9 @@ export const articles = pgTable(
     // RSS에 작성자 정보가 없을 수 있음
     author: text("author"),
     titleOriginal: text("title_original").notNull(),
-    titleKo: text("title_ko").notNull(),
-    summaryKo: text("summary_ko").notNull(),
+    // Claude 번역·요약 전에는 null (카드에서는 원문 제목을 표시)
+    titleKo: text("title_ko"),
+    summaryKo: text("summary_ko"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     // 카테고리 삭제 시 null → '미분류'
     categoryId: integer("category_id").references(() => categories.id, {

@@ -65,7 +65,8 @@ Notion MCP 서버는 AI 클라이언트용 OAuth 방식이라 웹앱 서버에�
 - id, name, description(분류 기준 힌트), createdAt
 
 **articles**
-- id, sourceName, url(unique), author(nullable, 원문 작성자), titleOriginal, titleKo, summaryKo, publishedAt
+- id, sourceName, url(unique), author(nullable, 원문 작성자), titleOriginal, titleKo(nullable), summaryKo(nullable), publishedAt
+- titleKo·summaryKo는 Claude 번역·요약 전에는 null이며, 이때 카드는 원문 제목을 표시한다
 - categoryId (nullable, 카테고리 삭제 시 null)
 - fetchedAt, notionPageId (nullable)
 
@@ -78,7 +79,7 @@ Notion MCP 서버는 AI 클라이언트용 OAuth 방식이라 웹앱 서버에�
 
 ## 9. 주의점
 - Claude 호출은 서버에서만 수행한다 (API 키 노출 방지)
-- 한 번에 가져오는 기사 수는 피드당 최신 10개로 제한한다. 비용과 실행 시간을 제어하기 위함
+- 한 번에 가져오는 기사는 지난 24시간 이내 발행된 것 중 피드당 최신 10개로 제한한다. 발행일이 없는 항목은 건너뛴다. 비용과 실행 시간을 제어하기 위함
 - 처리 시간이 길어질 수 있으므로 병렬 처리나 진행 상태 표시를 고려한다
 - Claude 분류 결과가 카테고리 목록에 없으면 '미분류'로 처리한다
 - 초기 카테고리는 모델, 제품, 연구, 정책, 투자 5개를 시드한다
