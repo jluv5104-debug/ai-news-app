@@ -1,13 +1,25 @@
 import { auth } from "@clerk/nextjs/server";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, count, desc, eq, sql } from "drizzle-orm";
 import { Suspense } from "react";
 import { ArticleCard } from "@/components/article-card";
 import { CategoryBar } from "@/components/category-bar";
+import { FetchNewsButton } from "@/components/fetch-news-button";
+import { Pagination } from "@/components/pagination";
 import { SignInGate } from "@/components/sign-in-gate";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 
-type SearchParams = Promise<{ category?: string | string[] }>;
+type SearchParams = Promise<{
+  category?: string | string[];
+  page?: string | string[];
+}>;
+
+const PAGE_SIZE = 9;
+
+function toPositiveInt(value: string | string[] | undefined): number | null {
+  const parsed = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
 
 export default function DashboardPage({
   searchParams,
@@ -22,13 +34,7 @@ export default function DashboardPage({
           <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             AI 뉴스 대시보드
           </h1>
-          {/* 아직 동작은 없고 모양만 있습니다. */}
-          <button
-            type="button"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          >
-            뉴스 가져오기
-          </button>
+          <FetchNewsButton />
         </div>
         <Suspense fallback={<DashboardSkeleton />}>
           <DashboardContent searchParams={searchParams} />
@@ -46,19 +52,32 @@ async function DashboardContent({
   const { userId } = await auth();
   if (!userId) return <SignInGate />;
 
-  const { category } = await searchParams;
-  const parsed = Number(Array.isArray(category) ? category[0] : category);
-  const selectedId = Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  const { category, page: pageParam } = await searchParams;
+  const selectedId = toPositiveInt(category);
+  const categoryFilter = selectedId
+    ? eq(articles.categoryId, selectedId)
+    : undefined;
 
-  const [categoryRows, rows] = await Promise.all([
+  const [categoryRows, [{ total }]] = await Promise.all([
     db
       .select({ id: categories.id, name: categories.name })
       .from(categories)
       .orderBy(asc(categories.id)),
-    // 발행일 기준 최신순. 발행일이 없으면 수집 시각으로 대신합니다.
     db
+      .select({ total: count() })
+      .from(articles)
+      .where(categoryFilter),
+  ]);
+
+  // 범위를 벗어난 페이지 번호는 마지막 페이지로 맞춥니다.
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(toPositiveInt(pageParam) ?? 1, totalPages);
+
+  // 발행일 기준 최신순. 발행일이 없으면 수집 시각으로 대신합니다.
+  const rows = await db
       .select({
         id: articles.id,
+        titleOriginal: articles.titleOriginal,
         titleKo: articles.titleKo,
         summaryKo: articles.summaryKo,
         sourceName: articles.sourceName,
@@ -70,12 +89,13 @@ async function DashboardContent({
       })
       .from(articles)
       .leftJoin(categories, eq(articles.categoryId, categories.id))
-      .where(selectedId ? eq(articles.categoryId, selectedId) : undefined)
+      .where(categoryFilter)
       .orderBy(
         desc(sql`coalesce(${articles.publishedAt}, ${articles.fetchedAt})`),
+        desc(articles.id),
       )
-      .limit(60),
-  ]);
+      .limit(PAGE_SIZE)
+      .offset((page - 1) * PAGE_SIZE);
 
   return (
     <>
@@ -89,7 +109,7 @@ async function DashboardContent({
           {rows.map((row) => (
             <ArticleCard
               key={row.id}
-              titleKo={row.titleKo}
+              title={row.titleKo ?? row.titleOriginal}
               summaryKo={row.summaryKo}
               sourceName={row.sourceName}
               author={row.author}
@@ -100,6 +120,11 @@ async function DashboardContent({
           ))}
         </div>
       )}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        categoryId={selectedId}
+      />
     </>
   );
 }
