@@ -10,6 +10,10 @@ import {
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
+  // 영어 소문자와 하이픈만 허용 (예: "model", "open-source")
+  slug: text("slug").notNull().unique(),
+  // 연한 파스텔 배경색 (#RRGGBB). 글자색은 코드에서 계산합니다.
+  color: text("color").notNull(),
   // Claude 분류 시 참고할 기준 힌트
   description: text("description"),
   createdAt: timestamp("created_at", { withTimezone: true })

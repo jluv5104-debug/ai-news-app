@@ -5,7 +5,7 @@
 ## 1. 디자인 원칙
 
 - **읽기 우선**: 본문 텍스트 대비를 충분히 확보하고, 줄 간격을 넉넉하게 둡니다.
-- **절제된 색**: 무채색(slate) 바탕에 포인트 색(indigo) 하나만 사용합니다.
+- **절제된 색**: 무채색(slate) 바탕에 포인트 색(indigo) 하나만 사용합니다. 예외로 **카테고리 칩과 카테고리 배지**에만 카테고리별 파스텔 색을 씁니다(2.1 참고).
 - **일관된 간격**: 4px 단위(Tailwind 기본 스페이싱)만 사용합니다.
 - **라이트/다크 지원**: 기존 `prefers-color-scheme` 방식에 맞춰 `dark:` 변형을 함께 작성합니다.
 
@@ -20,6 +20,22 @@
 | 본문 텍스트 | 중간 회색 | 밝은 회색 | `text-slate-600 dark:text-slate-300` |
 | 보조 텍스트 | 옅은 회색 | 옅은 회색 | `text-slate-500 dark:text-slate-400` |
 | 포인트 | 인디고 | 인디고 | `indigo-600` (hover `indigo-700`) |
+
+### 2.1 카테고리 색
+
+- 카테고리마다 연한 파스텔 배경색(`#RRGGBB`)을 하나 저장합니다(`categories.color`). 슬러그(`categories.slug`)는 영어 소문자·숫자·하이픈만 허용합니다.
+- 나머지 색은 저장하지 않고 `src/lib/category-color.ts`의 `getCategoryColors()`가 같은 색상(hue)에서 계산합니다. 모든 조합은 WCAG AA(4.5:1) 이상이어야 하며, 못 미치면 명도를 조정하거나 slate로 대체합니다.
+
+| 용도 | 값 |
+|---|---|
+| 배경 (칩 기본, 배지) | 저장된 파스텔 색 그대로 |
+| 글자 (칩 기본, 배지) | 같은 색상의 진한 색 (배경 대비 4.5:1 이상) |
+| 선택된 칩 배경 | 같은 색상의 짙은 색 `solid` + 흰 글자 (흰색 대비 4.5:1 이상) |
+| 다크 모드 배경 / 글자 | 어둡게 눌린 색 / 밝은 같은 계열 색 |
+| 미분류 | 색 없음, `bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300` |
+
+- 색은 CSS 변수(`--cat-bg`, `--cat-fg`, `--cat-solid`, `--cat-dark-bg`, `--cat-dark-fg`)로 요소에 `style`로 넘기고, `bg-(--cat-bg) text-(--cat-fg) dark:bg-(--cat-dark-bg) dark:text-(--cat-dark-fg)` 클래스로 적용합니다.
+- 초기 카테고리 색: 모델 `#BFDBFE`(파랑), 제품 `#BBF7D0`(초록), 연구 `#DDD6FE`(보라), 정책 `#FDE68A`(노랑), 투자 `#FBCFE8`(분홍). 새 카테고리의 기본 색은 아직 쓰지 않은 팔레트 색입니다.
 
 ## 3. 타이포그래피
 
@@ -60,12 +76,18 @@
 
 | 상태 | 클래스 |
 |---|---|
-| 기본 칩 | `shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800` |
-| 선택된 칩 | `border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-600` |
+| 기본 칩 (**전체**) | `shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800` |
+| 선택된 칩 (**전체**) | `border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-600` |
+| 카테고리 칩 | `shrink-0 rounded-full border border-transparent px-3.5 py-1.5 text-sm transition bg-(--cat-bg) text-(--cat-fg) hover:brightness-95 dark:bg-(--cat-dark-bg) dark:text-(--cat-dark-fg)` — 연한 배경 + 진한 글자 |
+| 선택된 카테고리 칩 | `border-(--cat-solid) bg-(--cat-solid) text-white` — 그 카테고리 색으로 꽉 채우고 흰 글자 |
 | 추가 버튼 | `shrink-0 rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-sm text-slate-500 hover:border-indigo-500 hover:text-indigo-600` — 내용은 `+ 카테고리 추가` |
 
 - 칩은 `<button>`이며 선택 상태에 `aria-pressed`를 지정합니다.
-- 추가 버튼을 누르면 칩 자리에 입력창이 인라인으로 나타나거나 작은 모달이 열립니다. 이름을 입력하고 Enter로 저장, Esc로 취소합니다.
+- 추가 버튼을 누르면 작은 모달(`<dialog>`)이 열립니다.
+  - 입력: **이름**, **슬러그**(영어 소문자·숫자·하이픈, 영어 이름이면 이름에서 자동 제안하고 직접 고치면 자동 제안을 멈춤. 한글 이름이면 직접 입력), **색상**(색 선택기 + `#RRGGBB` 입력, 서로 동기화).
+  - 버튼: 취소 / 저장. Enter로 저장, Esc·바깥 클릭·취소로 닫습니다.
+  - 같은 이름이나 슬러그가 있으면 모달 안에 `rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700` 오류 메시지(`role="alert"`)를 표시합니다.
+  - 저장되면 모달이 닫히고 칩 목록에 바로 나타납니다.
 - 수정·삭제는 칩 hover 시 나타나는 작은 아이콘 또는 칩 우클릭/롱프레스 메뉴로 제공합니다(카테고리는 전체 공통).
 
 ## 5. 뉴스 카드
@@ -85,7 +107,7 @@
 ```
 
 - 카드: `flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900`
-- 카테고리 배지: `inline-flex w-fit rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300` (미분류는 slate 계열 배지)
+- 카테고리 배지: `inline-flex w-fit rounded-md px-2 py-0.5 text-xs font-medium bg-(--cat-bg) text-(--cat-fg) dark:bg-(--cat-dark-bg) dark:text-(--cat-dark-fg)` — 카테고리 색의 연한 배경 + 진한 글자(2.1 참고). 미분류는 `bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300` 회색 배지.
 - 제목: `mt-3 line-clamp-2 text-lg font-semibold leading-snug text-slate-900 dark:text-slate-100`
 - 요약: `mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300`
 - 메타: `mt-4 text-xs text-slate-500 dark:text-slate-400` (구분자 `·`)

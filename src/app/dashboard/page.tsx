@@ -60,7 +60,11 @@ async function DashboardContent({
 
   const [categoryRows, [{ total }]] = await Promise.all([
     db
-      .select({ id: categories.id, name: categories.name })
+      .select({
+        id: categories.id,
+        name: categories.name,
+        color: categories.color,
+      })
       .from(categories)
       .orderBy(asc(categories.id)),
     db
@@ -86,6 +90,7 @@ async function DashboardContent({
         publishedAt: articles.publishedAt,
         fetchedAt: articles.fetchedAt,
         categoryName: categories.name,
+        categoryColor: categories.color,
       })
       .from(articles)
       .leftJoin(categories, eq(articles.categoryId, categories.id))
@@ -115,6 +120,7 @@ async function DashboardContent({
               author={row.author}
               url={row.url}
               categoryName={row.categoryName}
+              categoryColor={row.categoryColor}
               date={row.publishedAt ?? row.fetchedAt}
             />
           ))}

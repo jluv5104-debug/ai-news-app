@@ -22,6 +22,8 @@ export function FetchNewsButton() {
           >
             {state.result.added}건 추가됨
             {state.result.skipped > 0 && ` (중복 ${state.result.skipped}건 제외)`}
+            {state.result.enrichFailed > 0 &&
+              ` · 번역·요약 실패 ${state.result.enrichFailed}건`}
           </span>
         )}
         <button

@@ -1,3 +1,5 @@
+import { categoryStyle } from "@/lib/category-color";
+
 type ArticleCardProps = {
   title: string;
   summaryKo: string | null;
@@ -5,6 +7,7 @@ type ArticleCardProps = {
   author: string | null;
   url: string;
   categoryName: string | null;
+  categoryColor: string | null;
   date: Date;
 };
 
@@ -22,15 +25,17 @@ export function ArticleCard({
   author,
   url,
   categoryName,
+  categoryColor,
   date,
 }: ArticleCardProps) {
-  const badgeStyle = categoryName
-    ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+  const badgeStyle = categoryColor
+    ? "bg-(--cat-bg) text-(--cat-fg) dark:bg-(--cat-dark-bg) dark:text-(--cat-dark-fg)"
     : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
 
   return (
     <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
       <span
+        style={categoryColor ? categoryStyle(categoryColor) : undefined}
         className={`inline-flex w-fit rounded-md px-2 py-0.5 text-xs font-medium ${badgeStyle}`}
       >
         {categoryName ?? "미분류"}

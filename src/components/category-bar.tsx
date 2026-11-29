@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { PASTEL_PALETTE, categoryStyle } from "@/lib/category-color";
+import { AddCategoryButton } from "./add-category-button";
 
 type CategoryBarProps = {
-  categories: { id: number; name: string }[];
+  categories: { id: number; name: string; color: string }[];
   selectedId: number | null;
 };
 
@@ -10,8 +12,19 @@ const chipBase =
 const chipIdle =
   "border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800";
 const chipActive = "border-indigo-600 bg-indigo-600 text-white";
+// 카테고리 칩: 기본은 연한 배경 + 진한 글자, 선택되면 같은 계열 색으로 꽉 채우고 흰 글자
+const categoryIdle =
+  "border-transparent bg-(--cat-bg) text-(--cat-fg) hover:brightness-95 dark:bg-(--cat-dark-bg) dark:text-(--cat-dark-fg)";
+const categoryActive =
+  "border-(--cat-solid) bg-(--cat-solid) text-white dark:border-(--cat-solid) dark:bg-(--cat-solid) dark:text-white";
 
 export function CategoryBar({ categories, selectedId }: CategoryBarProps) {
+  // 새 카테고리 기본 색: 아직 쓰지 않은 팔레트 색
+  const used = new Set(categories.map((c) => c.color.toUpperCase()));
+  const defaultColor =
+    PASTEL_PALETTE.find((c) => !used.has(c)) ??
+    PASTEL_PALETTE[categories.length % PASTEL_PALETTE.length];
+
   return (
     <nav
       aria-label="카테고리"
@@ -29,18 +42,13 @@ export function CategoryBar({ categories, selectedId }: CategoryBarProps) {
           key={category.id}
           href={`/dashboard?category=${category.id}`}
           aria-current={selectedId === category.id ? "true" : undefined}
-          className={`${chipBase} ${selectedId === category.id ? chipActive : chipIdle}`}
+          style={categoryStyle(category.color)}
+          className={`${chipBase} ${selectedId === category.id ? categoryActive : categoryIdle}`}
         >
           {category.name}
         </Link>
       ))}
-      {/* 아직 동작은 없고 모양만 있습니다. */}
-      <button
-        type="button"
-        className="shrink-0 rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-sm text-slate-500 hover:border-indigo-500 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-600 dark:text-slate-400"
-      >
-        + 카테고리 추가
-      </button>
+      <AddCategoryButton defaultColor={defaultColor} />
     </nav>
   );
 }
