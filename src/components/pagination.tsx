@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { dashboardHref } from "@/lib/dashboard-href";
 
 type PaginationProps = {
   page: number;
   totalPages: number;
   categoryId: number | null;
+  q: string;
 };
 
 const itemBase =
@@ -14,13 +16,6 @@ const itemActive = "border-indigo-600 bg-indigo-600 text-white";
 const itemDisabled =
   "cursor-not-allowed border-slate-200 text-slate-400 opacity-60 dark:border-slate-800 dark:text-slate-500";
 
-function hrefFor(page: number, categoryId: number | null) {
-  const params = new URLSearchParams();
-  if (categoryId) params.set("category", String(categoryId));
-  if (page > 1) params.set("page", String(page));
-  const query = params.toString();
-  return query ? `/dashboard?${query}` : "/dashboard";
-}
 
 // 첫·마지막 페이지와 현재 페이지 앞뒤 2페이지만 보여주고, 이어지지 않는 구간은 … 로 줄입니다.
 // (예: 1 … 48 49 [50] 51 52 … 100)
@@ -39,8 +34,15 @@ function pageList(page: number, totalPages: number): (number | "gap")[] {
   return result;
 }
 
-export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
+export function Pagination({
+  page,
+  totalPages,
+  categoryId,
+  q,
+}: PaginationProps) {
   if (totalPages <= 1) return null;
+  const hrefFor = (target: number) =>
+    dashboardHref({ categoryId, q, page: target });
 
   return (
     <nav
@@ -49,15 +51,13 @@ export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
     >
       <NavButton
         label="처음"
-        target={1}
+        href={hrefFor(1)}
         disabled={page === 1}
-        categoryId={categoryId}
       />
       <NavButton
         label="이전"
-        target={page - 1}
+        href={hrefFor(page - 1)}
         disabled={page === 1}
-        categoryId={categoryId}
       />
       {pageList(page, totalPages).map((item, i) =>
         item === "gap" ? (
@@ -71,7 +71,7 @@ export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
         ) : (
           <Link
             key={item}
-            href={hrefFor(item, categoryId)}
+            href={hrefFor(item)}
             aria-current={item === page ? "page" : undefined}
             aria-label={`${item}페이지`}
             className={`${itemBase} ${item === page ? itemActive : itemIdle}`}
@@ -82,15 +82,13 @@ export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
       )}
       <NavButton
         label="다음"
-        target={page + 1}
+        href={hrefFor(page + 1)}
         disabled={page === totalPages}
-        categoryId={categoryId}
       />
       <NavButton
         label="끝"
-        target={totalPages}
+        href={hrefFor(totalPages)}
         disabled={page === totalPages}
-        categoryId={categoryId}
       />
     </nav>
   );
@@ -99,14 +97,12 @@ export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
 // 처음/이전/다음/끝 버튼. 이동할 수 없으면 링크 대신 비활성 표시만 합니다.
 function NavButton({
   label,
-  target,
+  href,
   disabled,
-  categoryId,
 }: {
   label: string;
-  target: number;
+  href: string;
   disabled: boolean;
-  categoryId: number | null;
 }) {
   if (disabled) {
     return (
@@ -117,7 +113,7 @@ function NavButton({
   }
   return (
     <Link
-      href={hrefFor(target, categoryId)}
+      href={href}
       className={`${itemBase} ${itemIdle}`}
     >
       {label}

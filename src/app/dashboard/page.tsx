@@ -1,10 +1,11 @@
 import { auth } from "@clerk/nextjs/server";
-import { asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Suspense } from "react";
 import { ArticleCard } from "@/components/article-card";
 import { CategoryBar } from "@/components/category-bar";
 import { FetchNewsButton } from "@/components/fetch-news-button";
 import { Pagination } from "@/components/pagination";
+import { SearchForm } from "@/components/search-form";
 import { SignInGate } from "@/components/sign-in-gate";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
@@ -12,6 +13,7 @@ import { articles, categories } from "@/db/schema";
 type SearchParams = Promise<{
   category?: string | string[];
   page?: string | string[];
+  q?: string | string[];
 }>;
 
 const PAGE_SIZE = 9;
@@ -52,11 +54,22 @@ async function DashboardContent({
   const { userId } = await auth();
   if (!userId) return <SignInGate />;
 
-  const { category, page: pageParam } = await searchParams;
+  const { category, page: pageParam, q: qParam } = await searchParams;
   const selectedId = toPositiveInt(category);
+  const q = (Array.isArray(qParam) ? qParam[0] : qParam)?.trim().slice(0, 100) ?? "";
+  // LIKE 와일드카드(% _ \)는 문자 그대로 검색하도록 이스케이프합니다.
+  const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const keywordFilter = q
+    ? or(
+        ilike(articles.titleKo, pattern),
+        ilike(articles.titleOriginal, pattern),
+        ilike(articles.summaryKo, pattern),
+      )
+    : undefined;
   const categoryFilter = selectedId
     ? eq(articles.categoryId, selectedId)
     : undefined;
+  const filter = and(categoryFilter, keywordFilter);
 
   const [categoryRows, [{ total }]] = await Promise.all([
     db
@@ -70,7 +83,7 @@ async function DashboardContent({
     db
       .select({ total: count() })
       .from(articles)
-      .where(categoryFilter),
+      .where(filter),
   ]);
 
   // 범위를 벗어난 페이지 번호는 마지막 페이지로 맞춥니다.
@@ -95,7 +108,7 @@ async function DashboardContent({
       })
       .from(articles)
       .leftJoin(categories, eq(articles.categoryId, categories.id))
-      .where(categoryFilter)
+      .where(filter)
       .orderBy(
         desc(sql`coalesce(${articles.publishedAt}, ${articles.fetchedAt})`),
         desc(articles.id),
@@ -105,10 +118,17 @@ async function DashboardContent({
 
   return (
     <>
-      <CategoryBar categories={categoryRows} selectedId={selectedId} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <div className="min-w-0 sm:flex-1">
+          <CategoryBar categories={categoryRows} selectedId={selectedId} q={q} />
+        </div>
+        <div className="sm:w-72 sm:shrink-0">
+          <SearchForm q={q} categoryId={selectedId} />
+        </div>
+      </div>
       {rows.length === 0 ? (
         <p className="py-20 text-center text-sm text-slate-500 dark:text-slate-400">
-          표시할 뉴스가 없습니다.
+          {q ? `'${q}'에 대한 검색 결과가 없습니다.` : "표시할 뉴스가 없습니다."}
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -133,6 +153,7 @@ async function DashboardContent({
         page={page}
         totalPages={totalPages}
         categoryId={selectedId}
+        q={q}
       />
     </>
   );
