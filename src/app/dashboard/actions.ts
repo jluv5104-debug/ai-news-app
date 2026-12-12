@@ -4,8 +4,9 @@ import { auth } from "@clerk/nextjs/server";
 import { eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { categories } from "@/db/schema";
+import { articles, categories } from "@/db/schema";
 import { HEX_COLOR, SLUG } from "@/lib/category-color";
+import { createNotionPage, findNotionPageByUrl } from "@/lib/notion";
 import { ingestFeeds, type IngestResult } from "@/lib/rss/ingest";
 
 export type FetchNewsState =
@@ -65,6 +66,67 @@ export async function createCategoryAction(
     }
     console.error("카테고리 저장 실패", err);
     return { ok: false, message: "카테고리를 저장하지 못했습니다." };
+  }
+
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+export type SaveToNotionResult = { ok: true } | { ok: false; message: string };
+
+const publishedFormatter = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Seoul",
+}); // YYYY-MM-DD
+
+export async function saveToNotionAction(
+  articleId: number,
+): Promise<SaveToNotionResult> {
+  const { userId } = await auth();
+  if (!userId) return { ok: false, message: "로그인이 필요합니다." };
+  if (!Number.isInteger(articleId) || articleId <= 0) {
+    return { ok: false, message: "잘못된 기사입니다." };
+  }
+
+  const [row] = await db
+    .select({
+      id: articles.id,
+      titleOriginal: articles.titleOriginal,
+      titleKo: articles.titleKo,
+      summaryKo: articles.summaryKo,
+      sourceName: articles.sourceName,
+      author: articles.author,
+      url: articles.url,
+      publishedAt: articles.publishedAt,
+      fetchedAt: articles.fetchedAt,
+      notionPageId: articles.notionPageId,
+      categoryName: categories.name,
+    })
+    .from(articles)
+    .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .where(eq(articles.id, articleId));
+  if (!row) return { ok: false, message: "기사를 찾을 수 없습니다." };
+  if (row.notionPageId) return { ok: true };
+
+  try {
+    // 원문 링크가 같은 페이지가 Notion에 이미 있으면 새로 만들지 않습니다.
+    const pageId =
+      (await findNotionPageByUrl(row.url)) ??
+      (await createNotionPage({
+        title: row.titleKo ?? row.titleOriginal,
+        summary: row.summaryKo,
+        category: row.categoryName ?? "미분류",
+        source: row.sourceName,
+        author: row.author,
+        publishedAt: publishedFormatter.format(row.publishedAt ?? row.fetchedAt),
+        url: row.url,
+      }));
+    await db
+      .update(articles)
+      .set({ notionPageId: pageId })
+      .where(eq(articles.id, row.id));
+  } catch (err) {
+    console.error("Notion 저장 실패", err);
+    return { ok: false, message: "저장하지 못했습니다." };
   }
 
   revalidatePath("/dashboard");

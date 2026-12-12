@@ -1,6 +1,9 @@
+import { SaveToNotionButton } from "@/components/save-to-notion-button";
 import { categoryStyle } from "@/lib/category-color";
 
 type ArticleCardProps = {
+  id: number;
+  saved: boolean;
   title: string;
   summaryKo: string | null;
   sourceName: string;
@@ -19,6 +22,8 @@ const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
 });
 
 export function ArticleCard({
+  id,
+  saved,
   title,
   summaryKo,
   sourceName,
@@ -62,6 +67,7 @@ export function ArticleCard({
         >
           원문 보기 ↗
         </a>
+        <SaveToNotionButton articleId={id} saved={saved} />
       </div>
     </article>
   );
