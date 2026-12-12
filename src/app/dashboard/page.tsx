@@ -89,6 +89,7 @@ async function DashboardContent({
         url: articles.url,
         publishedAt: articles.publishedAt,
         fetchedAt: articles.fetchedAt,
+        notionPageId: articles.notionPageId,
         categoryName: categories.name,
         categoryColor: categories.color,
       })
@@ -114,6 +115,8 @@ async function DashboardContent({
           {rows.map((row) => (
             <ArticleCard
               key={row.id}
+              id={row.id}
+              saved={row.notionPageId !== null}
               title={row.titleKo ?? row.titleOriginal}
               summaryKo={row.summaryKo}
               sourceName={row.sourceName}
