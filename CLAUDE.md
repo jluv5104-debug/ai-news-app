@@ -21,6 +21,10 @@ npm run lint    # eslint (flat config, eslint.config.mjs)
 
 테스트 러너는 설정되어 있지 않습니다.
 
+## 커스텀 명령
+
+- `/news-workflow <브랜치이름>` (`.claude/commands/news-workflow.md`): 새 기능 개발 워크플로. main 확인 → 새 브랜치 생성(이름이 없으면 영어 소문자-하이픈 형식으로 제안) → 개발 시작 안내 → "완료"/"done" 입력 시 변경 파일 목록과 커밋 메시지 제안 후 커밋·main 병합 → 작업 요약.
+
 ## Next.js 버전 주의사항
 
 이 프로젝트는 이전 버전과 호환되지 않는 변경이 있는 Next.js 16 / React 19를 사용합니다(AGENTS.md에서 요구). 코드를 작성하기 전에 `node_modules/next/dist/docs/`에서 관련 가이드를 읽으세요(예: 라우팅, 데이터 페칭, 데이터 변경, 라우트 핸들러는 `01-app/01-getting-started/`, Clerk 요청 보호에 필요한 proxy 파일 규칙은 `16-proxy.md`). 예전 버전에 대한 기억에 의존하지 말고 deprecation 안내를 따르세요.
