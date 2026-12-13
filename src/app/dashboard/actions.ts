@@ -133,6 +133,28 @@ export async function saveToNotionAction(
   return { ok: true };
 }
 
+export type DeleteArticleResult = { ok: true } | { ok: false; message: string };
+
+export async function deleteArticleAction(
+  articleId: number,
+): Promise<DeleteArticleResult> {
+  const { userId } = await auth();
+  if (!userId) return { ok: false, message: "로그인이 필요합니다." };
+  if (!Number.isInteger(articleId) || articleId <= 0) {
+    return { ok: false, message: "잘못된 기사입니다." };
+  }
+
+  try {
+    await db.delete(articles).where(eq(articles.id, articleId));
+  } catch (err) {
+    console.error("기사 삭제 실패", err);
+    return { ok: false, message: "삭제하지 못했습니다." };
+  }
+
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
 export async function fetchNewsAction(): Promise<FetchNewsState> {
   const { userId } = await auth();
   if (!userId) {
