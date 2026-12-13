@@ -1,3 +1,4 @@
+import { DeleteArticleButton } from "@/components/delete-article-button";
 import { SaveToNotionButton } from "@/components/save-to-notion-button";
 import { categoryStyle } from "@/lib/category-color";
 
@@ -38,7 +39,8 @@ export function ArticleCard({
     : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
 
   return (
-    <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <article className="relative flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+      <DeleteArticleButton articleId={id} />
       <span
         style={categoryColor ? categoryStyle(categoryColor) : undefined}
         className={`inline-flex w-fit rounded-md px-2 py-0.5 text-xs font-medium ${badgeStyle}`}
