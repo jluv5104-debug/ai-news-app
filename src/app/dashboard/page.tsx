@@ -33,9 +33,14 @@ export default function DashboardPage({
     <main className="flex-1 bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            AI 뉴스 대시보드
-          </h1>
+          <div className="flex min-w-0 items-center gap-3">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              AI 뉴스 대시보드
+            </h1>
+            <Suspense fallback={null}>
+              <NewsCountBadge />
+            </Suspense>
+          </div>
           <FetchNewsButton />
         </div>
         <Suspense fallback={<DashboardSkeleton />}>
@@ -43,6 +48,22 @@ export default function DashboardPage({
         </Suspense>
       </div>
     </main>
+  );
+}
+
+// 필터와 무관한 전체 수집 뉴스 개수. 로그인 전에는 표시하지 않습니다.
+async function NewsCountBadge() {
+  const { userId } = await auth();
+  if (!userId) return null;
+
+  const [{ allCount }] = await db.select({ allCount: count() }).from(articles);
+
+  return (
+    <span className="inline-flex shrink-0 items-center rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-200">
+      총&nbsp;
+      <span className="font-bold">{allCount.toLocaleString("ko-KR")}</span>
+      개의 뉴스
+    </span>
   );
 }
 
