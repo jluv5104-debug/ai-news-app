@@ -56,7 +56,8 @@ async function DashboardContent({
 
   const { category, page: pageParam, q: qParam } = await searchParams;
   const selectedId = toPositiveInt(category);
-  const q = (Array.isArray(qParam) ? qParam[0] : qParam)?.trim().slice(0, 100) ?? "";
+  const q =
+    (Array.isArray(qParam) ? qParam[0] : qParam)?.trim().slice(0, 100) ?? "";
   // LIKE 와일드카드(% _ \)는 문자 그대로 검색하도록 이스케이프합니다.
   const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
   const keywordFilter = q
@@ -80,10 +81,7 @@ async function DashboardContent({
       })
       .from(categories)
       .orderBy(asc(categories.id)),
-    db
-      .select({ total: count() })
-      .from(articles)
-      .where(filter),
+    db.select({ total: count() }).from(articles).where(filter),
   ]);
 
   // 범위를 벗어난 페이지 번호는 마지막 페이지로 맞춥니다.
@@ -92,35 +90,39 @@ async function DashboardContent({
 
   // 발행일 기준 최신순. 발행일이 없으면 수집 시각으로 대신합니다.
   const rows = await db
-      .select({
-        id: articles.id,
-        titleOriginal: articles.titleOriginal,
-        titleKo: articles.titleKo,
-        summaryKo: articles.summaryKo,
-        sourceName: articles.sourceName,
-        author: articles.author,
-        url: articles.url,
-        publishedAt: articles.publishedAt,
-        fetchedAt: articles.fetchedAt,
-        notionPageId: articles.notionPageId,
-        categoryName: categories.name,
-        categoryColor: categories.color,
-      })
-      .from(articles)
-      .leftJoin(categories, eq(articles.categoryId, categories.id))
-      .where(filter)
-      .orderBy(
-        desc(sql`coalesce(${articles.publishedAt}, ${articles.fetchedAt})`),
-        desc(articles.id),
-      )
-      .limit(PAGE_SIZE)
-      .offset((page - 1) * PAGE_SIZE);
+    .select({
+      id: articles.id,
+      titleOriginal: articles.titleOriginal,
+      titleKo: articles.titleKo,
+      summaryKo: articles.summaryKo,
+      sourceName: articles.sourceName,
+      author: articles.author,
+      url: articles.url,
+      publishedAt: articles.publishedAt,
+      fetchedAt: articles.fetchedAt,
+      notionPageId: articles.notionPageId,
+      categoryName: categories.name,
+      categoryColor: categories.color,
+    })
+    .from(articles)
+    .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .where(filter)
+    .orderBy(
+      desc(sql`coalesce(${articles.publishedAt}, ${articles.fetchedAt})`),
+      desc(articles.id),
+    )
+    .limit(PAGE_SIZE)
+    .offset((page - 1) * PAGE_SIZE);
 
   return (
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="min-w-0 sm:flex-1">
-          <CategoryBar categories={categoryRows} selectedId={selectedId} q={q} />
+          <CategoryBar
+            categories={categoryRows}
+            selectedId={selectedId}
+            q={q}
+          />
         </div>
         <div className="sm:w-72 sm:shrink-0">
           <SearchForm q={q} categoryId={selectedId} />
@@ -128,7 +130,9 @@ async function DashboardContent({
       </div>
       {rows.length === 0 ? (
         <p className="py-20 text-center text-sm text-slate-500 dark:text-slate-400">
-          {q ? `'${q}'에 대한 검색 결과가 없습니다.` : "표시할 뉴스가 없습니다."}
+          {q
+            ? `'${q}'에 대한 검색 결과가 없습니다.`
+            : "표시할 뉴스가 없습니다."}
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
