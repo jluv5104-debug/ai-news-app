@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Suspense } from "react";
 import { ArticleCard } from "@/components/article-card";
+import { ArticleCardSkeleton } from "@/components/article-card-skeleton";
 import { CategoryBar } from "@/components/category-bar";
 import { FetchNewsButton } from "@/components/fetch-news-button";
 import { Pagination } from "@/components/pagination";
@@ -190,10 +191,7 @@ function DashboardSkeleton() {
       <div className="h-9 w-72 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <div
-            key={i}
-            className="h-56 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800"
-          />
+          <ArticleCardSkeleton key={i} />
         ))}
       </div>
     </div>
