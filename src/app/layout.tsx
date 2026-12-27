@@ -36,6 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Show>
           </Suspense>
           {children}
+          <footer className="mt-auto border-t border-slate-200 py-6 dark:border-slate-800">
+            <p className="mx-auto max-w-6xl px-4 text-center text-xs text-slate-500 sm:px-6 dark:text-slate-400">
+              Copyright 2026 AI 뉴스 요약 웹앱. Powered by Claude.
+            </p>
+          </footer>
         </body>
       </html>
     </ClerkProvider>
