@@ -121,3 +121,7 @@ src/
 - [`PRD.md`](./PRD.md): 기능 요구사항, 데이터 모델, 구현 순서, 검증 기준
 - [`ui.md`](./ui.md): 색상, 타이포그래피, 레이아웃, 카드·카테고리 바 UI 가이드
 - [`CLAUDE.md`](./CLAUDE.md): Claude Code 작업 지침
+
+## 사용한 플러그인
+- Frontend Design: UI 디자인 품질 향상
+- commit-commands: 깃 워크플로 자동화
