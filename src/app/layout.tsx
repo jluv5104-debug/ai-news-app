@@ -2,6 +2,7 @@ import { ClerkProvider, Show, UserButton } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,17 +25,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <ClerkProvider>
       <html
         lang="ko"
+        suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       >
+        <head>
+          {/* 첫 페인트 전에 저장된 테마를 적용해 깜빡임을 막습니다. */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`,
+            }}
+          />
+        </head>
         <body className="min-h-full flex flex-col">
-          {/* Show는 요청 시점의 인증 정보를 읽으므로 Suspense로 감쌉니다. */}
-          <Suspense fallback={<div className="h-[60px]" />}>
-            <Show when="signed-in">
-              <header className="flex justify-end p-4">
+          <header className="flex items-center justify-end gap-3 p-4">
+            <ThemeToggle />
+            {/* Show는 요청 시점의 인증 정보를 읽으므로 Suspense로 감쌉니다. */}
+            <Suspense fallback={<div className="size-7" />}>
+              <Show when="signed-in">
                 <UserButton />
-              </header>
-            </Show>
-          </Suspense>
+              </Show>
+            </Suspense>
+          </header>
           {children}
           <footer className="mt-auto border-t border-slate-200 py-6 dark:border-slate-800">
             <p className="mx-auto max-w-6xl px-4 text-center text-xs text-slate-500 sm:px-6 dark:text-slate-400">
