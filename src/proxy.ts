@@ -1,6 +1,16 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
-export default clerkMiddleware();
+export default clerkMiddleware(async (auth, req) => {
+  // 로그인한 사용자가 첫 페이지(/)에 오면 대시보드로 보냅니다.
+  // 로그인하지 않은 사용자는 page.tsx의 로그인 화면을 그대로 봅니다.
+  if (req.nextUrl.pathname === "/") {
+    const { userId } = await auth();
+    if (userId) {
+      return NextResponse.redirect(new URL("/dashboard", req.url));
+    }
+  }
+});
 
 export const config = {
   matcher: [
